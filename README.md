@@ -1,12 +1,13 @@
 [![CI](https://github.com/general03/flask-autoindex/actions/workflows/ci.yml/badge.svg)](https://github.com/general03/flask-autoindex/actions/workflows/ci.yml)
 [![PyPI version](https://badge.fury.io/py/Flask-AutoIndex.svg)](https://badge.fury.io/py/Flask-AutoIndex)
+[![Python versions](https://img.shields.io/pypi/pyversions/Flask-AutoIndex)](https://pypi.org/project/Flask-AutoIndex/)
 
 A mod_autoindex for Flask
 
 ## Requirements
 
 * Flask
-* Python >= 3.10
+* Python >= 3.11
 
 ## Install
 

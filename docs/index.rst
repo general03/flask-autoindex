@@ -34,7 +34,8 @@ a default style. You can also design your own style.
 Installation
 ============
 
-Version 0.6.4 requires Python >= 3.6; Versions < 0.6 also work with Python 2.
+Flask-AutoIndex requires Python >= 3.11. Older Python versions can use an older release:
+version 0.6.7 supports Python 3.10, version 0.6.4 Python >= 3.6, and versions < 0.6 also work with Python 2.
 
 Install Flask-AutoIndex with ``pip``::
 

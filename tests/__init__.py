@@ -9,7 +9,6 @@ from flask_autoindex import *
 
 from .blueprinttest import make_blueprint
 
-__file__ = __file__.replace('.pyc', '.py')
 browse_root = os.path.abspath(os.path.dirname(__file__))
 
 b = lambda s: bytes(s, 'ascii')
@@ -54,6 +53,12 @@ class RootDirectoryTestCase(unittest.TestCase):
         assert isinstance(dir, Directory)
         assert dir.path == 'static'
         assert dir.rootdir is self.rootdir
+
+    def test_missing_entry_raises_file_not_found(self):
+        with self.assertRaises(FileNotFoundError):
+            Entry('^_^', self.rootdir)
+        with self.assertRaises(FileNotFoundError):
+            self.rootdir.get_child('^_^')
 
     def test_contain(self):
         assert 'static' in self.rootdir
@@ -205,7 +210,7 @@ class ApplicationTestCase(unittest.TestCase):
                    'iso': 'cd.png',
                    'rss': 'feed.png'}
         with self.app.test_request_context():
-            for ext, icon in list(testset.items()):
+            for ext, icon in testset.items():
                 file = self.idx.rootdir.get_child('static/test.' + ext)
                 assert file.guess_icon().endswith(icon)
 
