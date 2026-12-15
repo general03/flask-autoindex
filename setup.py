@@ -23,7 +23,7 @@ from setuptools import setup
 
 setup(
     name='Flask-AutoIndex',
-    version='0.6.7',
+    version='0.7.0',
     license='MIT',
     author='RIGAUDIE David',
     url='https://flask-autoindex.readthedocs.io',

@@ -2,6 +2,24 @@
 
 <!-- version list -->
 
+## v0.7.0 (2026-12-15)
+
+### Chores
+
+- #70 remove .eggs directory
+  ([`d8ed801`](https://github.com/general03/flask-autoindex/commit/d8ed8015377502f2ebe5fcd6be5447074b5b8433))
+
+### Documentation
+
+- #69 fix link to GitHub repository
+  ([`f3b4363`](https://github.com/general03/flask-autoindex/commit/f3b436391b55625e64d341c59b909f34cc3da153))
+
+### Features
+
+- #77 drop Python 3.10 support
+  ([`51cb79d`](https://github.com/general03/flask-autoindex/commit/51cb79d857c812349c32508a9d03d856b7869da8))
+
+
 ## v0.6.7 (2026-12-15)
 
 ### Bug Fixes
