@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from datetime import datetime
 from fnmatch import fnmatch
 from mimetypes import guess_type
@@ -75,7 +74,7 @@ class Entry(metaclass=_EntryMeta):
         elif os.path.isfile(abspath):
             return File.__new__(File, path, rootdir, autoindex)
         else:
-            raise IOError('{0} does not exists.'.format(abspath))
+            raise FileNotFoundError('{0} does not exist.'.format(abspath))
 
     def __init__(self, path, rootdir=None, autoindex=None):
         """Initializes an entry instance."""
@@ -170,7 +169,7 @@ class File(Entry):
         return object.__new__(cls)
 
     def __init__(self, path, rootdir=None, autoindex=None):
-        super(File, self).__init__(path, rootdir, autoindex)
+        super().__init__(path, rootdir, autoindex)
         try:
             self.ext = re.search(self.EXTENSION, self.name).group(1)
         except AttributeError:
@@ -250,7 +249,7 @@ class Directory(Entry):
         for name in dirlist:
             try:
                 entries.append(Entry(os.path.join(self.path, name).replace(os.path.sep, '/'), rootdir))
-            except IOError:
+            except OSError:
                 continue  # ignore stuff like broken links
         entries = sorted(entries, key=functools.cmp_to_key(compare))
         for ent in entries:
@@ -266,7 +265,7 @@ class Directory(Entry):
                 path = childname
             return Entry(path, self.rootdir)
         else:
-            raise IOError('{0} does not exist'.format(childname))
+            raise FileNotFoundError('{0} does not exist'.format(childname))
 
     def __contains__(self, path_or_entry):
         """Checks this directory has a file or directory.
@@ -298,7 +297,7 @@ class RootDirectory(Directory):
             return object.__new__(cls)
 
     def __init__(self, path, autoindex=None):
-        super(RootDirectory, self).__init__('.', autoindex=autoindex)
+        super().__init__('.', autoindex=autoindex)
         self.abspath = os.path.abspath(path)
         self.rootdir = self
         self._descendants = {}
@@ -323,7 +322,7 @@ class _ParentDirectory(Directory):
 
     def __init__(self, child_directory):
         path = os.path.join(child_directory.path, '..').replace(os.path.sep, '/')
-        super(_ParentDirectory, self).__init__(path, child_directory.rootdir)
+        super().__init__(path, child_directory.rootdir)
 
 
 class GuessError(RuntimeError): pass

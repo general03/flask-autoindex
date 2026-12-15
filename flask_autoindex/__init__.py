@@ -235,8 +235,7 @@ class AutoIndexApplication(AutoIndex):
     template_prefix = ''
 
     def __init__(self, app, browse_root=None, **silk_options):
-        super(AutoIndexApplication, self).__init__(app, browse_root,
-                                                   **silk_options)
+        super().__init__(app, browse_root, **silk_options)
         self.app = app
         self._register_shared_autoindex(app=self.app)
 
@@ -248,8 +247,7 @@ class AutoIndexBlueprint(AutoIndex):
     """
 
     def __init__(self, blueprint, browse_root=None, **silk_options):
-        super(AutoIndexBlueprint, self).__init__(blueprint, browse_root,
-                                                 **silk_options)
+        super().__init__(blueprint, browse_root, **silk_options)
         self.blueprint = self.base
         self.blueprint.record_once(self._register_shared_autoindex)
 
@@ -269,7 +267,7 @@ class AutoIndexModule(AutoIndexBlueprint):
         import warnings
         warnings.warn('AutoIndexModule is deprecated; '
                       'use AutoIndexBlueprint instead.', DeprecationWarning)
-        super(AutoIndexModule, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
     @property
     def mod(self):
