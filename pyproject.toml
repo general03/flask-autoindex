@@ -1,0 +1,19 @@
+[tool.semantic_release]
+version_variables = [
+    "setup.py:version",
+    "flask_autoindex/__init__.py:__version__",
+    "docs/conf.py:release",
+]
+commit_message = "build: tag {version}"
+allow_zero_version = true
+build_command = "python -m pip install build && python -m build"
+
+[tool.semantic_release.branches.master]
+match = "master"
+
+[tool.semantic_release.changelog]
+mode = "update"
+insertion_flag = "<!-- version list -->"
+
+[tool.semantic_release.changelog.default_templates]
+changelog_file = "CHANGELOG.md"
