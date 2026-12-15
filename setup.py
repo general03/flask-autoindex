@@ -41,7 +41,7 @@ setup(
                                       'templates/__autoindex__/*']},
     zip_safe=False,
     platforms='any',
-    python_requires='>=3.10',
+    python_requires='>=3.11',
     install_requires=['Flask>=1.1', 'Flask-Silk>=0.2'],
     test_suite='__main__.run_tests',
     classifiers=[
