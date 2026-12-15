@@ -3,7 +3,6 @@ name: CI
 on:
   push:
     branches: [master]
-    tags: ['v*']
   pull_request:
 
 permissions:
@@ -24,8 +23,7 @@ jobs:
       - run: pip install . pytest
       - run: pytest tests/__init__.py
 
-  build:
-    needs: test
+  package:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -35,29 +33,33 @@ jobs:
       - run: pip install build twine
       - run: python -m build
       - run: twine check --strict dist/*
-      - name: Check that the tag matches the package version
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          version=$(python -c "import re; print(re.search(r\"version='([^']+)'\", open('setup.py').read()).group(1))")
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "Tag $GITHUB_REF_NAME does not match setup.py version $version"
-            exit 1
-          fi
-      - uses: actions/upload-artifact@v7
-        with:
-          name: dist
-          path: dist/
 
-  publish:
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+  release:
+    needs: [test, package]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
+    concurrency:
+      group: release
+      cancel-in-progress: false
     environment: pypi
     permissions:
+      contents: write
       id-token: write
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@v7
         with:
-          name: dist
-          path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
+          fetch-depth: 0
+          ref: ${{ github.ref_name }}
+      - name: Release the tested commit, even if master moved since
+        run: git reset --hard ${{ github.sha }}
+      - id: release
+        uses: python-semantic-release/python-semantic-release@v10.7.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+      - if: steps.release.outputs.released == 'true'
+        uses: pypa/gh-action-pypi-publish@release/v1
+      - if: steps.release.outputs.released == 'true'
+        uses: python-semantic-release/publish-action@v10.7.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          tag: ${{ steps.release.outputs.tag }}

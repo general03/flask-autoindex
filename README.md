@@ -39,5 +39,11 @@ pytest tests/__init__.py
 
 ## Release
 
-Bump the version in `setup.py`, `flask_autoindex/__init__.py` and `docs/conf.py`, update `CHANGELOG.md`, then push a
-matching tag: `git tag v0.6.7 && git push origin v0.6.7`. GitHub Actions runs the tests and publishes to PyPI.
+Releases are automatic. On each merge into `master`, [python-semantic-release](https://python-semantic-release.readthedocs.io/)
+reads the commit messages ([Conventional Commits](https://www.conventionalcommits.org/)) since the last tag:
+
+* `fix:` or `perf:` releases a patch version, `feat:` a minor version, `BREAKING CHANGE:` a major version;
+* other types (`ci:`, `docs:`, `test:`, `build:`, `chore:`, ...) release nothing.
+
+It then updates the version and `CHANGELOG.md`, tags the commit, publishes to PyPI and creates the GitHub release.
+With a squash merge, the PR title is the commit message, so it must follow the same rules.
