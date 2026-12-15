@@ -21,11 +21,6 @@ import re
 from setuptools import setup
 
 
-def run_tests():
-    from tests import suite
-    return suite()
-
-
 setup(
     name='Flask-AutoIndex',
     version='0.6.7',
@@ -43,7 +38,6 @@ setup(
     platforms='any',
     python_requires='>=3.11',
     install_requires=['Flask>=1.1', 'Flask-Silk>=0.2'],
-    test_suite='__main__.run_tests',
     classifiers=[
         'Development Status :: 4 - Beta',
         'Environment :: Web Environment',
@@ -52,6 +46,11 @@ setup(
         'Operating System :: OS Independent',
         'Programming Language :: Python',
         'Programming Language :: Python :: 3',
+        'Programming Language :: Python :: 3 :: Only',
+        'Programming Language :: Python :: 3.11',
+        'Programming Language :: Python :: 3.12',
+        'Programming Language :: Python :: 3.13',
+        'Programming Language :: Python :: 3.14',
         'Topic :: Internet :: WWW/HTTP :: Dynamic Content',
         'Topic :: Software Development :: Libraries :: Python Modules'
     ],
