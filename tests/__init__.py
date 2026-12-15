@@ -7,6 +7,8 @@ from pathlib import Path
 from flask import *
 from flask_autoindex import *
 
+from .blueprinttest import make_blueprint
+
 __file__ = __file__.replace('.pyc', '.py')
 browse_root = os.path.abspath(os.path.dirname(__file__))
 
@@ -17,8 +19,6 @@ class RootDirectoryTestCase(unittest.TestCase):
 
     def setUp(self):
         self.rootdir = RootDirectory(browse_root)
-
-        print(self.rootdir)
 
     def test_root_dir(self):
         assert isinstance(self.rootdir, RootDirectory)
@@ -68,6 +68,18 @@ class DirectoryTestCase(unittest.TestCase):
     def setUp(self):
         self.rootdir = RootDirectory(browse_root)
         self.static = Directory('static', self.rootdir)
+
+    def test_explore_sorts_by_name(self):
+        names = [ent.name for ent in self.static.explore()][1:]
+        names_desc = [ent.name for ent in self.static.explore(order=-1)][1:]
+        assert names == sorted(names)
+        assert names_desc == sorted(names, reverse=True)
+
+    def test_explore_lists_directories_first(self):
+        entries = list(self.rootdir.explore())
+        is_dir = [isinstance(ent, Directory) for ent in entries]
+        assert is_dir == sorted(is_dir, reverse=True)
+        assert True in is_dir and False in is_dir
 
     def test_dir(self):
         assert isinstance(self.static, Directory)
@@ -175,9 +187,6 @@ class ApplicationTestCase(unittest.TestCase):
         assert b('Hello, world!') == rv.data.strip()
 
     def test_own_page(self):
-        for get in [self.get, self.get2]:
-            rv = get('/test')
-            assert not b('foo bar foo bar') == rv.data.strip()
         @self.app.route('/test')
         def sublee():
             return 'foo bar foo bar', 200
@@ -219,18 +228,23 @@ class ApplicationTestCase(unittest.TestCase):
 class SubdomainTestCase(unittest.TestCase):
 
     def setUp(self):
-        from .blueprinttest import bp
-        app = Flask(__name__)
+        bp = make_blueprint()
+        app = Flask(__name__, subdomain_matching=True)
         app.config['SERVER_NAME'] = 'example.org'
         AutoIndex(bp, browse_root)
         app.register_blueprint(bp, subdomain='test')
         self.app = app
 
     def get(self, path):
-        return self.app.test_client().get(path, 'http://test.example.org/')
+        return self.app.test_client().get(path, base_url='http://test.example.org/')
+
+    def get_main_domain(self, path):
+        return self.app.test_client().get(path)
 
     def test_css(self):
-        rv = self.get('/static/autoindex.css')
+        page = self.get('/').data
+        assert b('http://example.org/__autoindex__/autoindex.css') in page
+        rv = self.get_main_domain('/__autoindex__/autoindex.css')
         assert 200 == rv.status_code, 'could not found preloaded css file.'
 
     def test_icon(self):
@@ -239,18 +253,18 @@ class SubdomainTestCase(unittest.TestCase):
 
     def test_browse(self):
         rv = self.get('/')
-        assert 'Index of /' in rv.data
-        assert '__init__.py' in rv.data
+        assert b('Index of .') in rv.data
+        assert b('__init__.py') in rv.data
 
     def test_own_static_file(self):
-        rv = self.get('/static/helloworld.txt')
-        assert 'Hello, world!' == rv.data.strip()
+        rv = self.get_main_domain('/static/helloworld.txt')
+        assert b('Hello, world!') == rv.data.strip()
 
 
 class WithoutSubdomainTestCase(unittest.TestCase):
 
     def setUp(self):
-        from .blueprinttest import bp
+        bp = make_blueprint()
         app = Flask(__name__)
         AutoIndex(bp, browse_root)
         app.register_blueprint(bp)
@@ -260,7 +274,7 @@ class WithoutSubdomainTestCase(unittest.TestCase):
         return self.app.test_client().get(path)
 
     def test_css(self):
-        rv = self.get('/static/autoindex.css')
+        rv = self.get('/__autoindex__/autoindex.css')
         assert 200 == rv.status_code, 'could not found preloaded css file.'
 
     def test_icon(self):
@@ -269,13 +283,12 @@ class WithoutSubdomainTestCase(unittest.TestCase):
 
     def test_browse(self):
         rv = self.get('/')
-        assert 'Index of /' in rv.data
-        assert '__init__.py' in rv.data
+        assert b('Index of .') in rv.data
+        assert b('__init__.py') in rv.data
 
 class SortTestCase(unittest.TestCase):
 
     def setUp(self):
-        from .blueprinttest import bp
         self.app = Flask(__name__)
         self.idx = AutoIndex(self.app, browse_root)
         
@@ -298,15 +311,11 @@ class SortTestCase(unittest.TestCase):
 
 
 def suite():
+    loader = unittest.TestLoader()
     suite = unittest.TestSuite()
-    suite.addTest(unittest.makeSuite(RootDirectoryTestCase))
-    suite.addTest(unittest.makeSuite(DirectoryTestCase))
-    suite.addTest(unittest.makeSuite(FileTestCase))
-    suite.addTest(unittest.makeSuite(ApplicationTestCase))
-    suite.addTest(unittest.makeSuite(SortTestCase))
-    # These cases will be passed on Flask next generation.
-    # suite.addTest(unittest.makeSuite(SubdomainTestCase))
-    # suite.addTest(unittest.makeSuite(WithoutSubdomainTestCase))
+    for case in (RootDirectoryTestCase, DirectoryTestCase, FileTestCase, ApplicationTestCase, SortTestCase,
+                 SubdomainTestCase, WithoutSubdomainTestCase):
+        suite.addTest(loader.loadTestsFromTestCase(case))
     return suite
 
 

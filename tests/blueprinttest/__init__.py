@@ -1,2 +1,5 @@
 from flask import Blueprint
-bp = Blueprint('test', __name__)
+
+
+def make_blueprint():
+    return Blueprint('test', __name__)

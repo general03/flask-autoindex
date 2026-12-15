@@ -5,7 +5,6 @@ from mimetypes import guess_type
 import functools
 import os
 import re
-import operator
 from urllib.parse import urljoin
 from flask import url_for, send_file
 from werkzeug.utils import cached_property
@@ -15,6 +14,10 @@ Default = None
 
 
 is_same_path = lambda x, y: os.stat(x) == os.stat(y)
+
+
+def _cmp(a, b):
+    return (a > b) - (a < b)
 
 
 def _make_mimetype_matcher(mimetype):
@@ -48,7 +51,7 @@ class _EntryMeta(type):
         return ent
 
 
-class Entry(_EntryMeta):
+class Entry(metaclass=_EntryMeta):
     """This class wraps file or directory. It is an abstract class, but it
     returns a derived instance. You can make an instance such as::
 
@@ -58,7 +61,7 @@ class Entry(_EntryMeta):
         assert isinstance(file, File)
     """
 
-    HIDDEN = re.compile('^\.')
+    HIDDEN = re.compile(r'^\.')
 
     def __new__(cls, *args, **kwargs):
         """Returns a file or directory instance."""
@@ -145,11 +148,8 @@ class Entry(_EntryMeta):
             except AttributeError:
                 raise GuessError('There is no matched icon.')
         try:
-            print(url_for('.silkicon', filename=''))
             return urljoin(url_for('.silkicon', filename=''), get_icon_url())
-        except (AttributeError, RuntimeError) as e:
-            print('""""""""""""')
-            print(e)
+        except (AttributeError, RuntimeError):
             return 'ERROR'
             return get_icon_url()
 
@@ -157,7 +157,7 @@ class Entry(_EntryMeta):
 class File(Entry):
     """This class wraps a file."""
 
-    EXTENSION = re.compile('\.([^.]+)$')
+    EXTENSION = re.compile(r'\.([^.]+)$')
 
     default_icon = 'page_white.png'
     icon_map = []
@@ -236,11 +236,9 @@ class Directory(Entry):
                     return 1 if type(ent1) is File else -1
                 else:
                     try:
-                        return operator.eq(getattr(ent1, sort_by),
-                                   getattr(ent2, sort_by))
+                        return _cmp(getattr(ent1, sort_by), getattr(ent2, sort_by))
                     except AttributeError:
-                        return operator.eq(getattr(ent1, 'name'),
-                                   getattr(ent2, 'name'))
+                        return _cmp(ent1.name, ent2.name)
             return asc() * order
         if not self.is_root():
             yield _ParentDirectory(self)
@@ -296,8 +294,7 @@ class RootDirectory(Directory):
     def __new__(cls, path, autoindex=None):
         try:
             return RootDirectory._rootdirs[(path, autoindex)]
-        except KeyError as e:
-            print(e)
+        except KeyError:
             return object.__new__(cls)
 
     def __init__(self, path, autoindex=None):
