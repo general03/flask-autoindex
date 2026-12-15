@@ -28,18 +28,20 @@ def run_tests():
 
 setup(
     name='Flask-AutoIndex',
-    version='0.6.6',
+    version='0.6.7',
     license='MIT',
     author='RIGAUDIE David',
     url='https://flask-autoindex.readthedocs.io',
     description='The mod_autoindex for Flask',
     long_description=__doc__,
+    long_description_content_type='text/x-rst',
     packages=['flask_autoindex'],
     include_package_data=True,
     package_data={'flask_autoindex': ['static/*',
                                       'templates/__autoindex__/*']},
     zip_safe=False,
     platforms='any',
+    python_requires='>=3.10',
     install_requires=['Flask>=1.1', 'Flask-Silk>=0.2'],
     test_suite='__main__.run_tests',
     classifiers=[

@@ -9,7 +9,7 @@ from werkzeug.utils import cached_property
 from . import icons
 from .entry import *
 
-__version__ = '0.6.6'
+__version__ = '0.6.7'
 __autoindex__ = '__autoindex__'
 
 
