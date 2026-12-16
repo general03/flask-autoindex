@@ -29,7 +29,25 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install . pytest
-      - run: pytest tests/__init__.py
+      - run: pytest
+
+  coverage:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # push the badge to the python-coverage-comment-action-data branch
+      pull-requests: write  # comment the coverage on pull requests
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: pip install . pytest pytest-cov
+      - run: pytest --cov
+      - uses: py-cov-action/python-coverage-comment-action@v4.7
+        with:
+          GITHUB_TOKEN: ${{ github.token }}
 
   test-lowest-deps:
     runs-on: ubuntu-latest
@@ -43,7 +61,7 @@ jobs:
         run: uv pip install --resolution lowest .
       - run: uv pip install pytest
       - run: uv pip list
-      - run: pytest tests/__init__.py
+      - run: pytest
 
   package:
     runs-on: ubuntu-latest

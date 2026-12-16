@@ -1,6 +1,7 @@
 [![CI](https://github.com/general03/flask-autoindex/actions/workflows/ci.yml/badge.svg)](https://github.com/general03/flask-autoindex/actions/workflows/ci.yml)
 [![PyPI version](https://badge.fury.io/py/Flask-AutoIndex.svg)](https://badge.fury.io/py/Flask-AutoIndex)
 [![Python versions](https://img.shields.io/pypi/pyversions/Flask-AutoIndex)](https://pypi.org/project/Flask-AutoIndex/)
+[![Coverage](https://raw.githubusercontent.com/general03/flask-autoindex/python-coverage-comment-action-data/badge.svg)](https://github.com/general03/flask-autoindex/tree/python-coverage-comment-action-data)
 
 A mod_autoindex for Flask
 
@@ -34,6 +35,8 @@ if __name__ == '__main__':
 ## Test
 
 ```
-pip install . pytest
-pytest tests/__init__.py
+pip install . pytest pytest-cov
+pytest --cov
 ```
+
+`--cov` prints the test coverage of `flask_autoindex`, with the lines that no test runs.
