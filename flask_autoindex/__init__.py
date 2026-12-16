@@ -3,8 +3,9 @@ from __future__ import annotations
 import importlib.metadata
 import os
 import re
+import weakref
 from collections.abc import Callable, Mapping
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from flask import (
     Blueprint,
@@ -67,6 +68,7 @@ class AutoIndex:
     """
 
     shared = None
+    _silks: ClassVar[weakref.WeakKeyDictionary[Flask | Blueprint, Silk]] = weakref.WeakKeyDictionary()
 
     def _register_shared_autoindex(self, state=None, app=None):
         """Registers a magic module named __autoindex__."""
@@ -109,10 +111,9 @@ class AutoIndex:
             browse_root = os.path.curdir
         self.rootdir = RootDirectory(browse_root, autoindex=self)
         self.template_context = template_context
-        if silk_options is None:
-            silk_options = {}
-        silk_options['silk_path'] = silk_options.get('silk_path', '/__icons__')
-        self.silk = Silk(self.base, **silk_options)
+        if base not in self._silks:
+            self._silks[base] = Silk(base, **{'silk_path': '/__icons__', **(silk_options or {})})
+        self.silk = self._silks[base]
         self.show_hidden = show_hidden
         self.icon_map: list[tuple[str | Callable[[Entry], str | bool], Callable[[Entry], bool] | None]] = []
         self.converter_map: list[Any] = []
