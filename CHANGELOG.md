@@ -2,6 +2,46 @@
 
 <!-- version list -->
 
+## v0.7.1 (2026-12-16)
+
+### Bug Fixes
+
+- #25 multiple paths for silk
+  ([`083070c`](https://github.com/general03/flask-autoindex/commit/083070c16eb158e80b886c65d7f5dc9964eacced))
+
+### Build System
+
+- Add python 3.15 checks
+  ([`fc91406`](https://github.com/general03/flask-autoindex/commit/fc91406cea0717528ddeceafd3439dfbf6665623))
+
+- Move packaging to pyproject.toml
+  ([`c488525`](https://github.com/general03/flask-autoindex/commit/c48852542642bc26931f17fe5a61a169891aeb87))
+
+### Chores
+
+- Add ruff formater
+  ([`29ac8b0`](https://github.com/general03/flask-autoindex/commit/29ac8b03f2aacc8646987b3ba4789db32926d294))
+
+### Continuous Integration
+
+- Add uv specific version
+  ([`7040590`](https://github.com/general03/flask-autoindex/commit/7040590ccec82c6be77c21718d141adf398f95ac))
+
+- Run semantic-release without Docker
+  ([`6de5d35`](https://github.com/general03/flask-autoindex/commit/6de5d35a3c7d4cbf5cfb251bdeef8ff0f8b2c84d))
+
+- Update test with minimal deps
+  ([`391e994`](https://github.com/general03/flask-autoindex/commit/391e9949f39f618a7c53980f347d80a49cb83d71))
+
+### Refactoring
+
+- Move imports
+  ([`b3e4be4`](https://github.com/general03/flask-autoindex/commit/b3e4be48696a36e15f23b0e97c92b4ded47ad773))
+
+- Order tests in several files
+  ([`f218a30`](https://github.com/general03/flask-autoindex/commit/f218a30b805a89fe73c701ad77b69325c3ea2705))
+
+
 ## v0.7.0 (2026-12-15)
 
 ### Chores
