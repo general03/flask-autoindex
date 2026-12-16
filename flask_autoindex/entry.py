@@ -1,13 +1,14 @@
-from datetime import datetime
-from fnmatch import fnmatch
-from mimetypes import guess_type
 import functools
 import os
 import re
+from datetime import datetime
+from fnmatch import fnmatch
+from mimetypes import guess_type
+from typing import ClassVar
 from urllib.parse import urljoin
-from flask import url_for, send_file
-from werkzeug.utils import cached_property
 
+from flask import url_for
+from werkzeug.utils import cached_property
 
 Default = None
 
@@ -43,9 +44,7 @@ class _EntryMeta(type):
     def __call__(cls, *args, **kwargs):
         """If an instance already initialized, just returns."""
         ent = cls.__new__(cls, *args, **kwargs)
-        try:
-            ent.path
-        except AttributeError:
+        if not hasattr(ent, 'path'):
             ent.__init__(*args, **kwargs)
         return ent
 
@@ -74,7 +73,7 @@ class Entry(metaclass=_EntryMeta):
         elif os.path.isfile(abspath):
             return File.__new__(File, path, rootdir, autoindex)
         else:
-            raise FileNotFoundError('{0} does not exist.'.format(abspath))
+            raise FileNotFoundError(f'{abspath} does not exist.')
 
     def __init__(self, path, rootdir=None, autoindex=None):
         """Initializes an entry instance."""
@@ -127,6 +126,7 @@ class Entry(metaclass=_EntryMeta):
 
     def guess_icon(self):
         """Guesses an icon from itself."""
+
         def get_icon_url():
             try:
                 if self.autoindex:
@@ -146,6 +146,7 @@ class Entry(metaclass=_EntryMeta):
                 return self.default_icon
             except AttributeError:
                 raise GuessError('There is no matched icon.')
+
         try:
             return urljoin(url_for('.silkicon', filename=''), get_icon_url())
         except (AttributeError, RuntimeError):
@@ -159,7 +160,7 @@ class File(Entry):
     EXTENSION = re.compile(r'\.([^.]+)$')
 
     default_icon = 'page_white.png'
-    icon_map = []
+    icon_map: ClassVar[list] = []
 
     def __new__(cls, path, rootdir=None, autoindex=None):
         try:
@@ -206,7 +207,7 @@ class Directory(Entry):
     """This class wraps a directory."""
 
     default_icon = 'folder.png'
-    icon_map = []
+    icon_map: ClassVar[list] = []
 
     def __new__(cls, *args, **kwargs):
         """If the path is same with root path, it returns a
@@ -238,7 +239,9 @@ class Directory(Entry):
                         return _cmp(getattr(ent1, sort_by), getattr(ent2, sort_by))
                     except AttributeError:
                         return _cmp(ent1.name, ent2.name)
+
             return asc() * order
+
         if not self.is_root():
             yield _ParentDirectory(self)
             rootdir = self.rootdir
@@ -265,14 +268,14 @@ class Directory(Entry):
                 path = childname
             return Entry(path, self.rootdir)
         else:
-            raise FileNotFoundError('{0} does not exist'.format(childname))
+            raise FileNotFoundError(f'{childname} does not exist')
 
     def __contains__(self, path_or_entry):
         """Checks this directory has a file or directory.
 
-            public_html = Directory('public_html')
-            'favicon.ico' in public_html
-            File('favicon.ico', public_html) in public_html
+        public_html = Directory('public_html')
+        'favicon.ico' in public_html
+        File('favicon.ico', public_html) in public_html
         """
         if isinstance(path_or_entry, Entry):
             path = os.path.relpath(path_or_entry.path, self.path)
@@ -287,8 +290,8 @@ class RootDirectory(Directory):
     """This class wraps a root directory."""
 
     default_icon = 'server.png'
-    icon_map = []
-    _rootdirs = {}
+    icon_map: ClassVar[list] = []
+    _rootdirs: ClassVar[dict] = {}
 
     def __new__(cls, path, autoindex=None):
         try:
@@ -315,7 +318,7 @@ class _ParentDirectory(Directory):
     """This class wraps a parent directory."""
 
     default_icon = 'arrow_turn_up.png'
-    icon_map = []
+    icon_map: ClassVar[list] = []
 
     def __new__(cls, *args, **kwargs):
         return object.__new__(cls)
@@ -325,5 +328,9 @@ class _ParentDirectory(Directory):
         super().__init__(path, child_directory.rootdir)
 
 
-class GuessError(RuntimeError): pass
-class MarkupError(RuntimeError): pass
+class GuessError(RuntimeError):
+    pass
+
+
+class MarkupError(RuntimeError):
+    pass

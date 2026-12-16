@@ -57,3 +57,10 @@ insertion_flag = "<!-- version list -->"
 
 [tool.semantic_release.changelog.default_templates]
 changelog_file = "CHANGELOG.md"
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["tests/static"]
+
+[tool.ruff.format]
+quote-style = "single"

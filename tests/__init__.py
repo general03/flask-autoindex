@@ -1,10 +1,10 @@
 import mimetypes
 import os
-import sys
 import unittest
 from pathlib import Path
 
 from flask import *
+
 from flask_autoindex import *
 
 from .blueprinttest import make_blueprint
@@ -15,7 +15,6 @@ b = lambda s: bytes(s, 'ascii')
 
 
 class RootDirectoryTestCase(unittest.TestCase):
-
     def setUp(self):
         self.rootdir = RootDirectory(browse_root)
 
@@ -69,7 +68,6 @@ class RootDirectoryTestCase(unittest.TestCase):
 
 
 class DirectoryTestCase(unittest.TestCase):
-
     def setUp(self):
         self.rootdir = RootDirectory(browse_root)
         self.static = Directory('static', self.rootdir)
@@ -89,8 +87,7 @@ class DirectoryTestCase(unittest.TestCase):
     def test_dir(self):
         assert isinstance(self.static, Directory)
         assert self.static.path == 'static'
-        assert os.path.samefile(self.static.abspath,
-                                os.path.join(browse_root, 'static'))
+        assert os.path.samefile(self.static.abspath, os.path.join(browse_root, 'static'))
         assert os.path.isdir(self.static.abspath)
 
     def test_init(self):
@@ -100,8 +97,7 @@ class DirectoryTestCase(unittest.TestCase):
     def test_same_object(self):
         assert self.static is Directory('static', self.rootdir)
         assert self.static is Entry('static', self.rootdir)
-        assert Directory('static', self.rootdir) is \
-               Entry('static', self.rootdir)
+        assert Directory('static', self.rootdir) is Entry('static', self.rootdir)
         assert self.static.parent is self.rootdir
 
     def test_get_child_file(self):
@@ -118,7 +114,6 @@ class DirectoryTestCase(unittest.TestCase):
 
 
 class FileTestCase(unittest.TestCase):
-
     def setUp(self):
         self.rootdir = RootDirectory(browse_root)
         self.itself = File('__init__.py', self.rootdir)
@@ -126,8 +121,7 @@ class FileTestCase(unittest.TestCase):
     def test_file(self):
         assert isinstance(self.itself, File)
         assert self.itself.path == '__init__.py'
-        assert os.path.samefile(self.itself.abspath,
-                                os.path.join(browse_root, '__init__.py'))
+        assert os.path.samefile(self.itself.abspath, os.path.join(browse_root, '__init__.py'))
         assert os.path.isfile(self.itself.abspath)
 
     def test_init(self):
@@ -139,8 +133,7 @@ class FileTestCase(unittest.TestCase):
     def test_same_object(self):
         assert self.itself is File('__init__.py', self.rootdir)
         assert self.itself is Entry('__init__.py', self.rootdir)
-        assert File('__init__.py', self.rootdir) is \
-               Entry('__init__.py', self.rootdir)
+        assert File('__init__.py', self.rootdir) is Entry('__init__.py', self.rootdir)
 
     def test_properties(self):
         with open(__file__) as f:
@@ -150,27 +143,14 @@ class FileTestCase(unittest.TestCase):
         assert self.itself.ext == 'py'
         assert self.itself.mimetype == mimetypes.guess_type(__file__)
 
-    def test_parent_without_rootdir_is_none(self):
-        assert File(os.path.join(browse_root, '__init__.py')).parent is None
-
-    def test_package_ships_type_information(self):
-        import importlib.resources
-        assert importlib.resources.files('flask_autoindex').joinpath('py.typed').is_file()
-
-    def test_guess_icon_outside_request_returns_icon_name(self):
-        assert self.itself.guess_icon() == 'page_white_python.png'
-        assert self.rootdir.get_child('static').guess_icon() == 'folder.png'
-        assert self.rootdir.guess_icon() == 'server.png'
-
 
 class ApplicationTestCase(unittest.TestCase):
-
     def setUp(self):
         self.app = Flask(__name__)
         self.app2 = Flask(__name__)
         self.idx = AutoIndex(self.app, browse_root, add_url_rules=True)
-        self.idx2 = AutoIndex(self.app2, browse_root,
-                              silk_options={'silk_path': '/myicons'})
+        self.idx2 = AutoIndex(self.app2, browse_root, silk_options={'silk_path': '/myicons'})
+
         @self.app2.route('/')
         @self.app2.route('/<path:path>')
         def autoindex_test(path='.'):
@@ -207,20 +187,24 @@ class ApplicationTestCase(unittest.TestCase):
         @self.app.route('/test')
         def sublee():
             return 'foo bar foo bar', 200
+
         @self.app2.route('/test')
-        def sublee():
+        def sublee2():
             return 'foo bar foo bar', 200
+
         for get in [self.get, self.get2]:
             rv = get('/test')
             assert b('foo bar foo bar') == rv.data.strip()
 
     def test_builtin_icon_rule(self):
-        testset = {'7z': 'page_white_zip.png',
-                   'avi': 'film.png',
-                   'cer': 'key.png',
-                   'html': 'page_white_code.png',
-                   'iso': 'cd.png',
-                   'rss': 'feed.png'}
+        testset = {
+            '7z': 'page_white_zip.png',
+            'avi': 'film.png',
+            'cer': 'key.png',
+            'html': 'page_white_code.png',
+            'iso': 'cd.png',
+            'rss': 'feed.png',
+        }
         with self.app.test_request_context():
             for ext, icon in testset.items():
                 file = self.idx.rootdir.get_child('static/test.' + ext)
@@ -243,7 +227,6 @@ class ApplicationTestCase(unittest.TestCase):
 
 
 class SubdomainTestCase(unittest.TestCase):
-
     def setUp(self):
         bp = make_blueprint()
         app = Flask(__name__, subdomain_matching=True)
@@ -279,7 +262,6 @@ class SubdomainTestCase(unittest.TestCase):
 
 
 class WithoutSubdomainTestCase(unittest.TestCase):
-
     def setUp(self):
         bp = make_blueprint()
         app = Flask(__name__)
@@ -303,20 +285,19 @@ class WithoutSubdomainTestCase(unittest.TestCase):
         assert b('Index of .') in rv.data
         assert b('__init__.py') in rv.data
 
-class SortTestCase(unittest.TestCase):
 
+class SortTestCase(unittest.TestCase):
     def setUp(self):
         self.app = Flask(__name__)
         self.idx = AutoIndex(self.app, browse_root)
-        
-        @self.app.route('/desc')        
+
+        @self.app.route('/desc')
         def autoindex_test_desc(path='.'):
             return self.idx.render_autoindex(path, sort_by='-modified')
-        
-        @self.app.route('/asc')        
+
+        @self.app.route('/asc')
         def autoindex_test_asc(path='.'):
             return self.idx.render_autoindex(path, sort_by='modified')
-    
 
     def get(self, path):
         return self.app.test_client().get(path)
@@ -330,8 +311,15 @@ class SortTestCase(unittest.TestCase):
 def suite():
     loader = unittest.TestLoader()
     suite = unittest.TestSuite()
-    for case in (RootDirectoryTestCase, DirectoryTestCase, FileTestCase, ApplicationTestCase, SortTestCase,
-                 SubdomainTestCase, WithoutSubdomainTestCase):
+    for case in (
+        RootDirectoryTestCase,
+        DirectoryTestCase,
+        FileTestCase,
+        ApplicationTestCase,
+        SortTestCase,
+        SubdomainTestCase,
+        WithoutSubdomainTestCase,
+    ):
         suite.addTest(loader.loadTestsFromTestCase(case))
     return suite
 

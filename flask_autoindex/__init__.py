@@ -74,12 +74,12 @@ class AutoIndex:
         if __autoindex__ not in app.blueprints:
             static_folder = os.path.join(__path__[0], 'static')
             template_folder = os.path.join(__path__[0], 'templates')
-            shared = Blueprint(__autoindex__, __name__,
-                               template_folder=template_folder)
+            shared = Blueprint(__autoindex__, __name__, template_folder=template_folder)
 
             @shared.route('/__autoindex__/<path:filename>')
             def static(filename):
                 return send_from_directory(static_folder, filename)
+
             app.register_blueprint(shared)
 
     def __new__(cls, base, *args, **kwargs):
@@ -90,10 +90,17 @@ class AutoIndex:
         else:
             raise TypeError("'base' should be Flask or Blueprint.")
 
-    def __init__(self, base: Flask | Blueprint, browse_root: str | os.PathLike[str] | None = None,
-                 add_url_rules: bool = True, template_context: Mapping[str, Any] | None = None,
-                 silk_options: dict[str, Any] | None = None, show_hidden: bool = False,
-                 sort_by: str = 'name', order: int = 1) -> None:
+    def __init__(
+        self,
+        base: Flask | Blueprint,
+        browse_root: str | os.PathLike[str] | None = None,
+        add_url_rules: bool = True,
+        template_context: Mapping[str, Any] | None = None,
+        silk_options: dict[str, Any] | None = None,
+        show_hidden: bool = False,
+        sort_by: str = 'name',
+        order: int = 1,
+    ) -> None:
         """Initializes an autoindex instance."""
         self.base = base
         if browse_root:
@@ -110,15 +117,24 @@ class AutoIndex:
         self.icon_map: list[tuple[str | Callable[[Entry], str | bool], Callable[[Entry], bool] | None]] = []
         self.converter_map: list[Any] = []
         if add_url_rules:
+
             @self.base.route('/')
             @self.base.route('/<path:path>')
             def autoindex(path='.'):
                 return self.render_autoindex(path, sort_by=sort_by, order=order)
 
-    def render_autoindex(self, path: str, browse_root: str | os.PathLike[str] | None = None,
-                         template: str | None = None, template_context: Mapping[str, Any] | None = None,
-                         endpoint: str | Callable[..., Any] = '.autoindex', show_hidden: bool | None = None,
-                         sort_by: str = 'name', order: int = 1, mimetype: str | None = None) -> str | Response:
+    def render_autoindex(
+        self,
+        path: str,
+        browse_root: str | os.PathLike[str] | None = None,
+        template: str | None = None,
+        template_context: Mapping[str, Any] | None = None,
+        endpoint: str | Callable[..., Any] = '.autoindex',
+        show_hidden: bool | None = None,
+        sort_by: str = 'name',
+        order: int = 1,
+        mimetype: str | None = None,
+    ) -> str | Response:
         """Renders an autoindex with the given path.
 
         :param path: the relative path.
@@ -156,8 +172,7 @@ class AutoIndex:
             curdir = Directory(path, rootdir)
             if show_hidden == None:
                 show_hidden = self.show_hidden
-            entries = curdir.explore(sort_by=sort_by, order=order,
-                                     show_hidden=show_hidden)
+            entries = curdir.explore(sort_by=sort_by, order=order, show_hidden=show_hidden)
             if callable(endpoint):
                 endpoint = endpoint.__name__
             context: dict[str, Any] = {}
@@ -165,16 +180,14 @@ class AutoIndex:
                 context.update(template_context)
             if self.template_context is not None:
                 context.update(self.template_context)
-            context.update(
-                curdir=curdir, entries=entries,
-                sort_by=sort_by, order=order, endpoint=endpoint)
+            context.update(curdir=curdir, entries=entries, sort_by=sort_by, order=order, endpoint=endpoint)
             if template:
                 return render_template(template, **context)
             try:
-                template = '{0}autoindex.html'.format(self.template_prefix)
+                template = f'{self.template_prefix}autoindex.html'
                 return render_template(template, **context)
-            except TemplateNotFound as e:
-                template = '{0}/autoindex.html'.format(__autoindex__)
+            except TemplateNotFound:
+                template = f'{__autoindex__}/autoindex.html'
                 return render_template(template, **context)
         elif os.path.isfile(abspath):
             if mimetype:
@@ -184,10 +197,17 @@ class AutoIndex:
         else:
             return abort(404)
 
-    def add_icon_rule(self, icon: str | Callable[[Entry], str | bool], rule: Callable[[Entry], bool] | None = None,
-                      ext: str | None = None, mimetype: str | None = None, name: str | None = None,
-                      filename: str | None = None, dirname: str | None = None,
-                      cls: type[Entry] | None = None) -> None:
+    def add_icon_rule(
+        self,
+        icon: str | Callable[[Entry], str | bool],
+        rule: Callable[[Entry], bool] | None = None,
+        ext: str | None = None,
+        mimetype: str | None = None,
+        name: str | None = None,
+        filename: str | None = None,
+        dirname: str | None = None,
+        cls: type[Entry] | None = None,
+    ) -> None:
         """Adds a new icon rule.
 
         There are many shortcuts for rule. You can use one or more shortcuts in
@@ -244,7 +264,6 @@ class AutoIndex:
         """
         if name:
             filename = name
-            directoryname = name
         call = lambda m, *args: m.__func__(self, *args)
         if ext:
             call(File.add_icon_rule_by_ext, icon, ext)
@@ -281,8 +300,9 @@ class AutoIndexBlueprint(AutoIndex):
     .. versionadded:: 0.3.1
     """
 
-    def __init__(self, blueprint: Blueprint, browse_root: str | os.PathLike[str] | None = None,
-                 **silk_options: Any) -> None:
+    def __init__(
+        self, blueprint: Blueprint, browse_root: str | os.PathLike[str] | None = None, **silk_options: Any
+    ) -> None:
         super().__init__(blueprint, browse_root, **silk_options)
         self.blueprint = blueprint
         self.blueprint.record_once(self._register_shared_autoindex)
@@ -301,8 +321,8 @@ class AutoIndexModule(AutoIndexBlueprint):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         import warnings
-        warnings.warn('AutoIndexModule is deprecated; '
-                      'use AutoIndexBlueprint instead.', DeprecationWarning)
+
+        warnings.warn('AutoIndexModule is deprecated; use AutoIndexBlueprint instead.', DeprecationWarning)
         super().__init__(*args, **kwargs)
 
     @property

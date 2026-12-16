@@ -1,5 +1,4 @@
-from .entry import File, Default
-
+from .entry import Default, File
 
 by_extension = [
     ('page_white_python.png', 'py'),
@@ -19,8 +18,7 @@ by_extension = [
     ('database.png', ['db', 'sqlite', 'sqlite3']),
     ('page_white_database.png', 'sql'),
     ('page_white_gear.png', ['conf', 'cfg', 'ini', 'reg', 'sys']),
-    ('page_white_zip.png', ['zip', 'tar', 'gz', 'tgz', '7z', 'alz', 'rar', \
-                            'bin', 'cab']),
+    ('page_white_zip.png', ['zip', 'tar', 'gz', 'tgz', '7z', 'alz', 'rar', 'bin', 'cab']),
     ('cup.png', 'jar'),
     ('page_white_cup.png', ['java', 'jsp']),
     ('application_osx_terminal.png', 'sh'),
@@ -47,16 +45,14 @@ by_extension = [
     ('music.png', 'mpa'),
     ('font.png', ['ttf', 'eot']),
     ('vcard.png', 'vcf'),
-    ('page_white.png', Default)
+    ('page_white.png', Default),
 ]
-by_filename = [
-    ('page_white_gear.png', ['Makefile', 'Rakefile'])
-]
+by_filename = [('page_white_gear.png', ['Makefile', 'Rakefile'])]
 by_mimetype = [
     ('page_white_text.png', 'text/*'),
     ('picture.png', 'image/*'),
     ('music.png', 'audio/*'),
-    ('film.png', 'video/*')
+    ('film.png', 'video/*'),
 ]
 
 
