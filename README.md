@@ -6,7 +6,7 @@ A mod_autoindex for Flask
 
 ## Requirements
 
-* Flask
+* Flask >= 2.0
 * Python >= 3.11
 
 ## Install

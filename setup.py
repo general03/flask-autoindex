@@ -37,7 +37,7 @@ setup(
     zip_safe=False,
     platforms='any',
     python_requires='>=3.11',
-    install_requires=['Flask>=1.1', 'Flask-Silk>=0.2'],
+    install_requires=['Flask>=2.0', 'Flask-Silk>=0.2'],
     classifiers=[
         'Development Status :: 4 - Beta',
         'Environment :: Web Environment',
