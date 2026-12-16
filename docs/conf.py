@@ -4,6 +4,9 @@
 # list see the documentation:
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
+import tomllib
+from pathlib import Path
+
 # -- Path setup --------------------------------------------------------------
 
 # If extensions (or modules to document with autodoc) are in another directory,
@@ -22,7 +25,7 @@ copyright = '2020, David RIGAUDIE'
 author = 'David RIGAUDIE'
 
 # The full version, including alpha/beta/rc tags
-release = '0.7.0'
+release = tomllib.loads((Path(__file__).parent.parent / 'pyproject.toml').read_text())['project']['version']
 
 
 # -- General configuration ---------------------------------------------------

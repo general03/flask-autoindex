@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: '3.11'
           activate-environment: true
-      - name: Install the oldest versions allowed by setup.py (Flask, Werkzeug, Jinja2, ...)
+      - name: Install the oldest versions allowed by pyproject.toml (Flask, Werkzeug, Jinja2, ...)
         run: uv pip install --resolution lowest .
       - run: uv pip install pytest
       - run: uv pip list

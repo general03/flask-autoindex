@@ -1,3 +1,4 @@
+import importlib.metadata
 import os
 import re
 
@@ -9,8 +10,13 @@ from werkzeug.utils import cached_property
 from . import icons
 from .entry import *
 
-__version__ = '0.7.0'
 __autoindex__ = '__autoindex__'
+
+
+def __getattr__(name):
+    if name == '__version__':
+        return importlib.metadata.version('Flask-AutoIndex')
+    raise AttributeError(f'module {__name__!r} has no attribute {name!r}')
 
 
 class AutoIndex:

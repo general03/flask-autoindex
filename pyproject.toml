@@ -2,12 +2,48 @@
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
-[tool.semantic_release]
-version_variables = [
-    "setup.py:version",
-    "flask_autoindex/__init__.py:__version__",
-    "docs/conf.py:release",
+[project]
+name = "Flask-AutoIndex"
+version = "0.7.0"
+description = "The mod_autoindex for Flask"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE.md"]
+authors = [{ name = "RIGAUDIE David" }]
+requires-python = ">=3.11"
+dependencies = ["Flask>=2.0", "Flask-Silk>=0.2"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Web Environment",
+    "Framework :: Flask",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+    "Topic :: Software Development :: Libraries :: Python Modules",
 ]
+
+[project.urls]
+Documentation = "https://flask-autoindex.readthedocs.io"
+Source = "https://github.com/general03/flask-autoindex"
+Issues = "https://github.com/general03/flask-autoindex/issues"
+Changelog = "https://github.com/general03/flask-autoindex/blob/master/CHANGELOG.md"
+
+[project.scripts]
+fai = "flask_autoindex.run:app.run"
+
+[tool.setuptools.packages.find]
+include = ["flask_autoindex*"]
+
+[tool.semantic_release]
+version_toml = ["pyproject.toml:project.version"]
 commit_message = "build: tag {version}"
 allow_zero_version = true
 build_command = "python -m pip install build && python -m build"
