@@ -46,7 +46,7 @@ include = ["flask_autoindex*"]
 version_toml = ["pyproject.toml:project.version"]
 commit_message = "build: tag {version}"
 allow_zero_version = true
-build_command = "python -m pip install build && python -m build"
+build_command = "uv build"
 
 [tool.semantic_release.branches.master]
 match = "master"

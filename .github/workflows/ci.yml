@@ -92,14 +92,17 @@ jobs:
           ref: ${{ github.ref_name }}
       - name: Release the tested commit, even if master moved since
         run: git reset --hard ${{ github.sha }}
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
       - id: release
-        uses: python-semantic-release/python-semantic-release@v10.7.0
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+        run: uvx --from python-semantic-release==10.7.0 semantic-release version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - if: steps.release.outputs.released == 'true'
         uses: pypa/gh-action-pypi-publish@release/v1
       - if: steps.release.outputs.released == 'true'
-        uses: python-semantic-release/publish-action@v10.7.0
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          tag: ${{ steps.release.outputs.tag }}
+        run: uvx --from python-semantic-release==10.7.0 semantic-release publish --tag '${{ steps.release.outputs.tag }}'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
