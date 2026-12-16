@@ -150,6 +150,18 @@ class FileTestCase(unittest.TestCase):
         assert self.itself.ext == 'py'
         assert self.itself.mimetype == mimetypes.guess_type(__file__)
 
+    def test_parent_without_rootdir_is_none(self):
+        assert File(os.path.join(browse_root, '__init__.py')).parent is None
+
+    def test_package_ships_type_information(self):
+        import importlib.resources
+        assert importlib.resources.files('flask_autoindex').joinpath('py.typed').is_file()
+
+    def test_guess_icon_outside_request_returns_icon_name(self):
+        assert self.itself.guess_icon() == 'page_white_python.png'
+        assert self.rootdir.get_child('static').guess_icon() == 'folder.png'
+        assert self.rootdir.guess_icon() == 'server.png'
+
 
 class ApplicationTestCase(unittest.TestCase):
 
