@@ -24,7 +24,7 @@ from setuptools import setup
 setup(
     name='Flask-AutoIndex',
     version='0.7.0',
-    license='MIT',
+    license_expression='MIT',
     author='RIGAUDIE David',
     url='https://flask-autoindex.readthedocs.io',
     description='The mod_autoindex for Flask',
@@ -39,10 +39,10 @@ setup(
     python_requires='>=3.11',
     install_requires=['Flask>=2.0', 'Flask-Silk>=0.2'],
     classifiers=[
-        'Development Status :: 4 - Beta',
+        'Development Status :: 5 - Production/Stable',
         'Environment :: Web Environment',
+        'Framework :: Flask',
         'Intended Audience :: Developers',
-        'License :: OSI Approved :: MIT License',
         'Operating System :: OS Independent',
         'Programming Language :: Python',
         'Programming Language :: Python :: 3',
@@ -51,6 +51,7 @@ setup(
         'Programming Language :: Python :: 3.12',
         'Programming Language :: Python :: 3.13',
         'Programming Language :: Python :: 3.14',
+        'Programming Language :: Python :: 3.15',
         'Topic :: Internet :: WWW/HTTP :: Dynamic Content',
         'Topic :: Software Development :: Libraries :: Python Modules'
     ],

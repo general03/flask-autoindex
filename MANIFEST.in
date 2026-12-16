@@ -1,4 +1,4 @@
-include LICENSE
+include LICENSE.md
 recursive-include tests *
 recursive-exclude tests *.pyc
 recursive-include flask_autoindex/static *
